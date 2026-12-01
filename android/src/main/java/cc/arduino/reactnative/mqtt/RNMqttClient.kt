@@ -490,15 +490,9 @@ class RNMqttClient(reactContext: ReactApplicationContext)
         this.notifyEvent(handle, "got-error", params)
     }
 
-    // Disconnects and closes a client, so that it stops pinging and
-    // reconnecting. A connected client sends DISCONNECT and is closed from
-    // the completion callback: close() while Paho is still disconnecting
-    // only marks the close as pending, and the disconnect then skips its own
-    // shutdown, leaving the ping timer thread behind. `handle`, when given,
-    // gets the `disconnected` event once DISCONNECT has gone out. A client
-    // that is not connected (waiting between automatic reconnect attempts,
-    // or in the middle of one) is shut down and closed right away, which
-    // also ends its reconnect cycle.
+    // Closes from the DISCONNECT callback: close() during a disconnect
+    // skips Paho's shutdown and leaves the ping thread running.
+    // A client that is not connected is shut down and closed at once.
     private fun releaseClient(client: MqttAsyncClient, handle: String?) {
         if (client.isConnected) {
             try {
